@@ -5,7 +5,7 @@
 
 Marea is an open source music game for the browser. Players sing, hum or beatbox, and their voices become generative music with an audio-reactive 3D scene.
 
-> **Status: early rebuild.** Marea is being rebuilt on [Next.js](https://nextjs.org). The [live site](https://marea-three-alpha.vercel.app) currently shows only a hello world page. The game is not playable here yet.
+> **Status: early rebuild.** Marea is being rebuilt on [Next.js](https://nextjs.org). The [live site](https://marea-three-alpha.vercel.app) currently shows only a generative hello world page, built with the [AI SDK](https://ai-sdk.dev) and [json-render](https://json-render.dev). The game is not playable here yet.
 
 ## Run it locally
 
@@ -19,6 +19,12 @@ pnpm dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
+
+The page asks an AI model to generate its interface. For that, create an [OpenRouter API key](https://openrouter.ai/settings/keys) and put it in `.env.local`:
+
+```bash
+OPENROUTER_API_KEY=your-key
+```
 
 ## Contributing
 
