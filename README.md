@@ -5,7 +5,7 @@
 
 Marea is an open source music game for the browser. Players sing, hum or beatbox, and their voices become generative music with an audio-reactive 3D scene.
 
-> **Status: early rebuild.** Marea is being rebuilt on [Next.js](https://nextjs.org). The app currently shows only a hello world page. The game is not playable here yet.
+> **Status: early rebuild.** Marea is being rebuilt on [Next.js](https://nextjs.org). The [live site](https://marea-three-alpha.vercel.app) currently shows only a hello world page. The game is not playable here yet.
 
 ## Run it locally
 
