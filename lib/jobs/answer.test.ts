@@ -11,6 +11,15 @@ test("finds the JSON inside a code block", () => {
   });
 });
 
+test("accepts a list of operations without the other fields", () => {
+  expect(readAnswer('[{"op": "remove", "at": "bass"}]')).toEqual({
+    heard: "",
+    direction: "",
+    operations: [{ op: "remove", at: "bass" }],
+    say: "",
+  });
+});
+
 test.each(["", "Sorry, I cannot do that.", '{"heard": "faster"', '{"say": "ok"}'])(
   "gives nothing for an answer that is not valid: %s",
   (text) => expect(readAnswer(text)).toBeNull(),

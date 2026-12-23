@@ -10,11 +10,15 @@ const answerSchema = z.object({
 });
 export type Answer = z.infer<typeof answerSchema>;
 
-/** Some models put the JSON inside a code block or a sentence. Returns null if there is no valid answer. */
+/**
+ * Some models put the JSON inside a code block or a sentence, or send only the list of operations.
+ * Returns null if there is no valid answer.
+ */
 export function readAnswer(text: string): Answer | null {
-  const json = text.slice(text.indexOf("{"), text.lastIndexOf("}") + 1);
+  const [json = ""] = text.match(/[{[][\s\S]*[}\]]/) ?? [];
   try {
-    return answerSchema.parse(JSON.parse(json));
+    const answer: unknown = JSON.parse(json);
+    return answerSchema.parse(Array.isArray(answer) ? { operations: answer } : answer);
   } catch {
     return null;
   }

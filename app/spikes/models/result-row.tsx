@@ -17,8 +17,9 @@ type Props = {
 function statusOf({ result, version }: Props) {
   if (!result) return "Waiting for the answer…";
   if (result === "failed") return "No answer";
-  if (!result.answer) return "The answer was not valid JSON";
-  return version ? version.say : "No change in the answer could be used";
+  if (!result.answer) return "The answer was empty or not valid";
+  if (version) return version.say || "The model sent changes without a message";
+  return "No change in the answer could be used";
 }
 
 function Numbers({ result, version, slowest }: { result: Written; version: Version | null; slowest: number }) {
