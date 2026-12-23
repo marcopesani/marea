@@ -1,0 +1,27 @@
+[
+  {"id": "techno", "set": "practice", "start": "small", "request": "Make it techno", "skill": "style"},
+  {"id": "guitar", "set": "practice", "start": "small", "request": "Add a sad guitar", "skill": "melody"},
+  {"id": "water", "set": "practice", "start": "small", "request": "Now we are under water", "skill": "place"},
+  {"id": "western", "set": "practice", "start": "small", "request": "Make it more like a western", "skill": "style"},
+  {"id": "summer", "set": "practice", "start": "small", "request": "Voglio che sembri l'ultima notte d'estate", "skill": "feeling"},
+  {"id": "drop", "set": "practice", "start": "small", "request": "Take almost everything away, then build it up slowly to a big drop", "skill": "form"},
+  {"id": "tokyo", "set": "practice", "start": "empty", "request": "A slow song for a rainy night in Tokyo", "skill": "from nothing"},
+  {"id": "jazzier", "set": "practice", "start": "small", "request": "Make the chords more jazzy, keep the beat", "skill": "harmony"},
+  {"id": "hum", "set": "practice", "start": "hummed", "request": "Put nice chords and a bass under my melody", "skill": "harmonise"},
+  {"id": "louder", "set": "practice", "start": "small", "request": "The bass a bit louder please", "skill": "small"},
+  {"id": "bossa", "set": "practice", "start": "empty", "request": "Una bossa nova al tramonto", "skill": "from nothing"},
+  {"id": "waltz", "set": "practice", "start": "waltz", "request": "Make it darker, like a haunted carousel", "skill": "feeling"},
+
+  {"id": "funk", "set": "test", "start": "small", "request": "I want to dance, make it funky", "skill": "style"},
+  {"id": "cello", "set": "test", "start": "small", "request": "Add a cello that sings a slow melody", "skill": "melody"},
+  {"id": "space", "set": "test", "start": "small", "request": "We are floating in space, far from Earth", "skill": "place"},
+  {"id": "tango", "set": "test", "start": "small", "request": "Trasformala in un tango", "skill": "style"},
+  {"id": "goodbye", "set": "test", "start": "small", "request": "It should feel like saying goodbye to a friend at the station", "skill": "feeling"},
+  {"id": "breakdown", "set": "test", "start": "house", "request": "Give me a breakdown and then bring everything back bigger", "skill": "form"},
+  {"id": "lullaby", "set": "test", "start": "empty", "request": "A lullaby for a robot", "skill": "from nothing"},
+  {"id": "surprise", "set": "test", "start": "small", "request": "The harmony is boring, surprise me", "skill": "harmony"},
+  {"id": "hum2", "set": "test", "start": "hummed", "request": "Turn my melody into a film score", "skill": "harmonise"},
+  {"id": "faster", "set": "test", "start": "waltz", "request": "Un po' più veloce", "skill": "small"},
+  {"id": "afro", "set": "test", "start": "empty", "request": "Afrobeat, seven in the morning, the party is not over", "skill": "from nothing"},
+  {"id": "happier", "set": "test", "start": "waltz", "request": "Make it happy, like a wedding in a village", "skill": "feeling"}
+]

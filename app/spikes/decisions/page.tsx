@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react";
 import { type Decision, questions } from "@/lib/decision";
-import { encodeWav, MAX_SECONDS, SAMPLE_RATE } from "@/lib/wav";
+import { recordClip } from "@/lib/recorder";
+import { MAX_SECONDS } from "@/lib/wav";
 
 // The model returns its probabilities in a random order.
 const routes = Object.keys(questions.route.criteria) as Decision["route"]["choice"][];
@@ -27,15 +28,7 @@ function nextStep({ route, action, target }: Decision) {
   return steps[route.choice];
 }
 
-async function toWav(recording: Blob) {
-  // Decoding in a 16 kHz context also converts the sample rate.
-  const context = new OfflineAudioContext(1, 1, SAMPLE_RATE);
-  const audio = await context.decodeAudioData(await recording.arrayBuffer());
-  return encodeWav(audio.getChannelData(0));
-}
-
-async function decide(recording: Blob): Promise<Result> {
-  const body = await toWav(recording);
+async function decide(body: ArrayBuffer): Promise<Result> {
   const start = performance.now();
   const response = await fetch("/api/decide", { method: "POST", body });
   if (!response.ok) throw new Error(await response.text());
@@ -47,33 +40,22 @@ export default function Decisions() {
   const [status, setStatus] = useState<Status>("idle");
   const [result, setResult] = useState<Result>();
   const [error, setError] = useState<string>();
-  const recorder = useRef<MediaRecorder>(null);
+  const stop = useRef<() => void>(null);
 
   async function record() {
     setError(undefined);
     try {
-      // Noise suppression is made for speech and can remove beatbox sounds.
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, noiseSuppression: false },
-      });
-      const current = new MediaRecorder(stream);
-      const timer = setTimeout(() => current.stop(), MAX_SECONDS * 1000);
-      current.onstop = () => {
-        clearTimeout(timer);
-        stream.getTracks().forEach((track) => track.stop());
-      };
-      current.ondataavailable = async ({ data }) => {
-        setStatus("deciding");
-        try {
-          setResult(await decide(data));
-        } catch {
-          setError("No decision for this sound. Please try again.");
-        }
-        setStatus("idle");
-      };
-      current.start();
-      recorder.current = current;
+      const clip = await recordClip();
+      stop.current = clip.stop;
       setStatus("recording");
+      await clip.ended;
+      setStatus("deciding");
+      try {
+        setResult(await decide(await clip.wav));
+      } catch {
+        setError("No decision for this sound. Please try again.");
+      }
+      setStatus("idle");
     } catch {
       setError("The microphone is not available. Please allow it and try again.");
     }
@@ -90,7 +72,7 @@ export default function Decisions() {
       <button
         className="rounded-full bg-black px-5 py-2 text-white disabled:opacity-50"
         disabled={status === "deciding"}
-        onClick={() => (status === "recording" ? recorder.current?.stop() : record())}
+        onClick={() => (status === "recording" ? stop.current?.() : record())}
       >
         {buttonLabels[status]}
       </button>
