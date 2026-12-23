@@ -20,6 +20,13 @@ test("accepts a list of operations without the other fields", () => {
   });
 });
 
+test("closes a line of notes when the quote was forgotten", () => {
+  const text = '{"operations": [{"op": "add", "at": "channels", "value": {"sounds": [{"notes": "A4:1 | C5:2?}]}}]}';
+  expect(readAnswer(text)?.operations).toEqual([
+    { op: "add", at: "channels", value: { sounds: [{ notes: "A4:1 | C5:2?" }] } },
+  ]);
+});
+
 test.each(["", "Sorry, I cannot do that.", '{"heard": "faster"', '{"say": "ok"}'])(
   "gives nothing for an answer that is not valid: %s",
   (text) => expect(readAnswer(text)).toBeNull(),

@@ -15,7 +15,9 @@ export type Answer = z.infer<typeof answerSchema>;
  * Returns null if there is no valid answer.
  */
 export function readAnswer(text: string): Answer | null {
-  const [json = ""] = text.match(/[{[][\s\S]*[}\]]/) ?? [];
+  const [found = ""] = text.match(/[{[][\s\S]*[}\]]/) ?? [];
+  // A line of notes never contains "}", so there the closing quote was forgotten.
+  const json = found.replace(/("notes": ?"[^"}]*)\}/g, '$1"}');
   try {
     const answer: unknown = JSON.parse(json);
     return answerSchema.parse(Array.isArray(answer) ? { operations: answer } : answer);

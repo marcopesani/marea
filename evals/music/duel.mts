@@ -4,7 +4,7 @@ import { generateText } from "ai";
 import { z } from "zod";
 import type { Song } from "@/lib/core/song";
 import { folderOf, inParallel, requests } from "./files";
-import { score } from "./score";
+import { score } from "@/lib/music/score";
 import { starts } from "./starts";
 
 const [one, other, set, judge = "google/gemini-4-neon"] = process.argv.slice(2);

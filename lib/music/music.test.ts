@@ -83,6 +83,22 @@ describe("lines", () => {
     expect(length).toBe(4);
   });
 
+  test("signs of the grid between words are hits", () => {
+    const { notes, problems } = lineOf("@3 X. | -:4 | @1 o:.25 | -:4", place, true);
+    expect(notes.map(([start, , , loudness]) => [start, loudness])).toEqual([[3, 0.95], [9, 0.42]]);
+    expect(problems).toEqual([]);
+  });
+
+  test("a note after a long silence in one bar still sounds", () => {
+    const { notes } = lineOf("-:12.5 E6:.25 -:.25 | -:16", { ...place, length: 32 }, false);
+    expect(starts(notes)).toEqual([12.5]);
+  });
+
+  test.each([["E5:4 |", false], ["x...x...x...x...|", true]])("%s for nine bars ends with the eight bars of the harmony", (bar, isDrum) => {
+    const eight = { ...place, harmony: harmonyOf("Am | F | C | G | Am | F | C | E7", 4) };
+    expect(lineOf(bar.repeat(9), eight, isDrum).length).toBe(32);
+  });
+
   test("a word that is not music is reported and the others play", () => {
     const { notes, problems } = lineOf("A4:1 hello C5:1", { ...place, length: 4 }, false);
     expect(starts(notes)).toEqual([0, 1]);
@@ -127,6 +143,33 @@ describe("the arranger", () => {
   test("a long note that fights with its chord moves, a short passing note stays", () => {
     const { song } = made(startSongs.small, newTrack("lead", "F4:4 | F4:4 | E4:.5 F4:.5 G4:3 | G4:4"));
     expect(notesOf(song, "lead").map(([, , pitch]) => nameOf(pitch))).toEqual(["E4", "F4", "E4", "F4", "G4", "G4"]);
+  });
+
+  test("a new chord leaves out the note that rubs against the melody above it", () => {
+    const { song } = made(
+      startSongs.empty,
+      change("harmony", "Fmaj7"),
+      newTrack("chords", "F3+A3+C4+E4:4", { length: 4 }),
+      newTrack("lead", "F5:4", { length: 4 }),
+    );
+    expect(notesOf(song, "chords").map(([, , pitch]) => nameOf(pitch))).toEqual(["F3", "A3", "C4"]);
+    expect(notesOf(song, "lead").map(([, , pitch]) => nameOf(pitch))).toEqual(["F5"]);
+  });
+
+  test("the flat ninth of a dominant chord stays over its root", () => {
+    const { song } = made(
+      startSongs.empty,
+      change("harmony", "E7b9"),
+      newTrack("bass", "E2:4", { length: 4 }),
+      newTrack("chords", "G#3+D4+F4:4", { length: 4 }),
+    );
+    expect(notesOf(song, "chords")).toHaveLength(3);
+  });
+
+  test("old chords stay as they are under a new melody that rubs against them", () => {
+    const before = made(startSongs.empty, change("harmony", "Fmaj7"), newTrack("chords", "F3+A3+C4+E4:4", { length: 4 })).song;
+    const { song } = made(before, newTrack("lead", "F5:4", { length: 4 }));
+    expect(notesOf(song, "chords")).toEqual(notesOf(before, "chords"));
   });
 
   test("a position in the scene finds the part with that place", () => {

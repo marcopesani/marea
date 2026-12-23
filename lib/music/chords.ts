@@ -134,6 +134,7 @@ function roughness(voicing: number[], around: number) {
     if (gap === 1) cost += 9;
     if (gap > 9) cost += (gap - 9) * 1.5;
     if (voicing[i - 1] < MUD && gap < 7) cost += 6;
+    if (voicing.some((pitch) => voicing[i] - pitch === 13)) cost += 7;
   }
   return cost;
 }

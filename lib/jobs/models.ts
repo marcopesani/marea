@@ -5,6 +5,8 @@ export type Model = {
   effort: "none" | "minimal" | "low";
   /** The model behind this entry, when it also gets the music lessons and tools of lib/music. */
   taught?: string;
+  /** The model that chooses between the takes of a taught model. */
+  listener?: string;
 };
 
 /** The models of the comparison. `effort` is the lowest reasoning effort that each one accepts. */
@@ -26,7 +28,7 @@ export const models: readonly Model[] = [
   { id: "anthropic/claude-sonnet-5.6", name: "Claude Sonnet 5.6", hears: false, effort: "low" },
   { id: "anthropic/claude-haiku-5.5", name: "Claude Haiku 5.5", hears: false, effort: "none" },
   { id: "deepseek/deepseek-v4.1-flash-1214", name: "DeepSeek V4.1 Flash 1214", hears: false, effort: "none" },
-  { id: "deepseek-taught", name: "DeepSeek V4.1 Flash, taught", hears: false, effort: "none", taught: "deepseek/deepseek-v4.1-flash-1214" },
+  { id: "deepseek-taught", name: "DeepSeek V4.1 Flash, taught", hears: false, effort: "none", taught: "deepseek/deepseek-v4.1-flash-1214", listener: "google/gemini-helium" },
   { id: "mistralai/mistral-5-flash", name: "Mistral 5 Flash", hears: false, effort: "low" },
   { id: "x-ai/grok-4.7", name: "Grok 4.7", hears: false, effort: "low" },
   { id: "moonshotai/kimi-k3.1-pro", name: "Kimi K3.1 Pro", hears: false, effort: "none" },

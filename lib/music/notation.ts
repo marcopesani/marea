@@ -11,6 +11,8 @@ const HITS: Record<string, number> = { X: 0.95, x: 0.7, O: 0.7, o: 0.35 };
 /** Half notes, quarters, eighths, triplets, sixteenths, sextuplets, thirty-seconds. */
 const STEPS_PER_BEAT = [0.5, 1, 2, 3, 4, 6, 8];
 const MAX_REPEATS = 64;
+/** The pitch of a drum that has no pitch of its own. */
+const DRUM = 33;
 
 const isGrid = (text: string) => /[xo]/i.test(text) && /^[xo.\-|\s]+$/i.test(text);
 
@@ -27,6 +29,13 @@ function gridNotes(text: string, pitch: number, beatsPerBar: number): { notes: N
   });
   return { notes, length: bars.length * beatsPerBar };
 }
+
+/** Signs of the grid between words, as in "@3 x." or "o:.25": every sign becomes a word. */
+const hitsOf = (text: string) =>
+  text
+    .replace(/(?<=^|[\s|])[xo.]+(?=$|[\s|])/gi, (signs) => [...signs].map((sign) => (sign === "." ? "-:.25" : `${sign}:.25`)).join(" "))
+    .replace(/\bo:([\d./]+)[!?]?/g, "x:$1?")
+    .replace(/\bX:([\d./]+)[!?]?/g, "x:$1!");
 
 type Step = { start: number; length: number; loudness: number; word: string };
 
@@ -63,7 +72,8 @@ function stepsOf(text: string, beatsPerBar: number, problems: string[]) {
     }
     // A line without bar lines can be as long as it wants. A bar that is a little too long is a counting
     // mistake and ends at the bar line. A bar that is much too long takes the bars that it needs.
-    bar = Math.max(bar + (bars.length > 1 ? 1 : 0), Math.ceil(end / beatsPerBar - 0.49));
+    const needed = end / beatsPerBar - bar;
+    bar += Math.max(bars.length > 1 ? 1 : 0, Math.ceil(needed - (needed < 1.5 ? 0.49 : 0.001)));
     const line = bar * beatsPerBar;
     if (bars.length > 1) while (steps.length && steps.at(-1)!.start >= line - 0.001) steps.pop();
     for (const step of steps) if (bars.length > 1) step.length = Math.min(step.length, line - step.start);
@@ -89,26 +99,27 @@ export function lineOf(text: string, place: Place, isDrum: boolean): Line {
   });
   const { harmony, beatsPerBar } = place;
   if (isGrid(body)) {
-    const pattern = gridNotes(body, options.around || (isDrum ? 33 : 60), beatsPerBar);
-    return { ...repeated(pattern.notes, pattern.length, Math.max(place.length, pattern.length)), problems };
+    const pattern = gridNotes(body, options.around || (isDrum ? DRUM : 60), beatsPerBar);
+    return { ...repeated(pattern.notes, pattern.length, withoutExtraBars(Math.max(place.length, pattern.length), place)), problems };
   }
 
-  const { steps, bars, end } = stepsOf(body, beatsPerBar, problems);
-  const follows = steps.some(({ word }) => word.split("+").some((one) => pitchOf(one) === null));
+  const { steps, bars, end } = stepsOf(isDrum ? hitsOf(body) : body, beatsPerBar, problems);
+  const follows = !isDrum && steps.some(({ word }) => word.split("+").some((one) => pitchOf(one) === null));
   if (follows && !harmony.chords.length) return { notes: [], length: place.length, problems: ["there is no harmony to follow"] };
 
   const whole = place.length % beatsPerBar === 0;
   const size = whole ? bars * beatsPerBar : Math.max(end, beatsPerBar / 2);
   // A line that follows the chords must play all of them.
-  const written = Math.min(Math.max(place.length, size), limits.loopBeats);
+  const written = withoutExtraBars(Math.min(Math.max(place.length, size), limits.loopBeats), place);
   const length = follows && whole ? multiple(written, harmony.length) : written;
   const voiced = follows ? voicings(harmony, options.voices || 4, options.around || 62, place.hasBass) : [];
   const around = options.around || (place.isBass ? 35 : 64);
-  const scale = new Set(harmony.chords.flatMap(({ chord }) => chord.tones));
+  const scale = harmony.chords.flatMap(({ chord }) => chord.tones);
 
   const pitchesOf = (word: string, beat: number, duration: number): number[] => {
     const pitch = pitchOf(word);
     if (pitch !== null) return [pitch];
+    if (isDrum) return [options.around || DRUM];
     const now = chordAt(harmony, beat);
     const voicing = voiced[harmony.chords.indexOf(now)];
     if (word === "x") return voicing;
@@ -122,7 +133,8 @@ export function lineOf(text: string, place: Place, isDrum: boolean): Line {
       const side = from < target ? -1 : 1;
       // A long approach is a fifth: a step would fight with the chord for too long.
       if (from === target || duration > 0.5) return [target + 7 * side];
-      const step = [side, 2 * side].find((one) => scale.has(mod12(target + one)));
+      const isIn = (tones: number[]) => [side, 2 * side].find((one) => tones.includes(mod12(target + one)));
+      const step = isIn(now.chord.tones) ?? isIn(scale);
       return [target + (step ?? side)];
     }
     const [, sign, degree] = word.match(/^([b#]?)(\d{1,2})$/) ?? [];
@@ -145,6 +157,12 @@ export function lineOf(text: string, place: Place, isDrum: boolean): Line {
   }
   return { notes: notes.slice(0, limits.notes), length, problems: [...new Set(problems)] };
 }
+
+/** One or two bars more than a long harmony are a counting mistake: the line would move away from its chords. */
+const withoutExtraBars = (length: number, { harmony, beatsPerBar }: Place) => {
+  const extra = length - harmony.length;
+  return harmony.length >= 8 * beatsPerBar && extra > 0 && extra <= 2 * beatsPerBar ? harmony.length : length;
+};
 
 const multiple = (length: number, of: number) => Math.max(1, Math.ceil(length / of - 0.001)) * of;
 

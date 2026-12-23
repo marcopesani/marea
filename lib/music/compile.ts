@@ -2,6 +2,7 @@ import type { Note, Song, Track } from "@/lib/core/song";
 import { isDrum, toChord, wrongNotes } from "./check";
 import { chordAt, type Harmony, harmonyOf, mod12, voicings } from "./chords";
 import { lineOf, type Place } from "./notation";
+import { withoutRubs } from "./rubs";
 
 type Loose = Record<string, unknown>;
 type Operation = { op?: string; at?: string; value?: unknown; to?: unknown };
@@ -110,6 +111,8 @@ function soundsIn(value: unknown, parts: string[], old?: Track) {
 function tidied(before: Song, after: Song, harmony: Harmony): Song {
   const oldHarmony = harmonyOf(before.harmony, before.beatsPerBar);
   const isNew = harmony.chords.length > 0 && (before.harmony !== after.harmony || before.beatsPerBar !== after.beatsPerBar);
+  /** What the person sang, and the parts that nobody asked to change. */
+  const fixed = new Set<string>();
   const channels = after.channels.map((track) => {
     if (track.kind !== "track") return track;
     const old = before.channels.find((one): one is Track => one.kind === "track" && one.id === track.id);
@@ -120,13 +123,15 @@ function tidied(before: Song, after: Song, harmony: Harmony): Song {
     const length = follows && pitchedLeft ? common(track.length, harmony.length) : track.length;
     const sounds = track.sounds.map((sound) => {
       const kept = same(sound.name, sound.notes);
+      if (kept && !follows) fixed.add(`${track.id}/${sound.name}`);
       const loop = kept && old ? Math.min(old.length, track.length) : track.length;
       const notes = loop < length ? filled(sound.notes, loop, length) : sound.notes;
       return { ...sound, notes: follows && kept && !isDrum(sound) ? moved(notes, oldHarmony, harmony) : notes };
     });
-    return { ...track, length, sounds };
+    const audible = sounds.filter(({ notes }) => notes.length);
+    return { ...track, length, sounds: audible.length ? audible : sounds };
   });
-  return corrected({ ...after, channels }, harmony);
+  return withoutRubs(corrected({ ...after, channels }, harmony, fixed), harmony, fixed);
 }
 
 function common(length: number, other: number) {
@@ -164,9 +169,9 @@ function moved(notes: Note[], from: Harmony, to: Harmony): Note[] {
   });
 }
 
-/** Long notes that fight with their chord move to the nearest note of the chord. Notes from a voice stay. */
-function corrected(song: Song, harmony: Harmony): Song {
-  const wrong = wrongNotes(song, harmony).filter(({ track }) => track.from !== "voice");
+/** Long notes that fight with their chord move to the nearest note of the chord. `fixed` sounds stay. */
+function corrected(song: Song, harmony: Harmony, fixed: Set<string>): Song {
+  const wrong = wrongNotes(song, harmony).filter(({ track, sound }) => !fixed.has(`${track.id}/${sound.name}`));
   if (!wrong.length) return song;
   const channels = song.channels.map((track) => {
     if (track.kind !== "track") return track;

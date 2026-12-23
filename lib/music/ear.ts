@@ -42,7 +42,9 @@ export function heardIn(song: Song): string {
     .flatMap((track) => (track.kind === "track" && track.from === "voice" ? [track] : []))
     .map((track) => {
       const notes = track.sounds.flatMap((sound) => sound.notes);
-      return `The track "${track.id}" is a voice and you cannot change its notes. Chords that agree with it, bar by bar: ${chordsFor(notes, track.length, song.beatsPerBar).join(" | ")}. Choose one for each bar, so that they make a progression. You can add sevenths and ninths that agree.`;
+      const last = notes.toSorted((a, b) => a[0] - b[0]).at(-1);
+      const ending = last ? ` The melody ends on ${note(last[2])}, so the last chord contains it and is home: no turnaround after it.` : "";
+      return `The track "${track.id}" is a voice and you cannot change its notes. Chords that agree with it, bar by bar: ${chordsFor(notes, track.length, song.beatsPerBar).join(" | ")}. Choose one for each bar, so that they make a progression. You can add sevenths and ninths that agree.${ending}`;
     })
     .join("\n");
 }

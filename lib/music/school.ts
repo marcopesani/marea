@@ -1,3 +1,6 @@
+import { examples } from "./examples";
+import { styles } from "./styles";
+
 /** How the model writes music: chord symbols and lines. The code turns them into notes. */
 const notation = `# How you write music
 You never count MIDI numbers. You write chords as symbols and parts as lines, and a careful arranger turns them into notes with correct voice leading.
@@ -35,7 +38,7 @@ Melody
 Rhythm and bass
 - The kick and the bass are one instrument: they play together or answer each other, they do not bump into each other by accident. Leave the bass out where the kick is in dance music, or play it with the kick in funk and rock.
 - The bass gives the ground to every chord: it plays the root on the first beat of each bar, or very near it. No bar without bass, unless it is a break.
-- Real patterns, in sixteenths. Bossa rim: "x..x..x...x..x.." or its mirror, kick "x..xx..xx..xx..x" soft. House: kick four on the floor, open hat on the off beats, clap on 2 and 4. Hip hop: kick "X......x..X.....", snare on 2 and 4. Tresillo: "x..x..x.". Half time: snare only on beat 3. Western gallop: "x.xxx.xxx.xxx.xx". Waltz: low, high, high. Afro 12/8: bell "x.x.xx.x.x.x".
+- Real patterns, in sixteenths. Bossa rim: "x.....x.....x...|....x.....x.....", kick "x.....x.x.....x." soft. House: kick four on the floor, open hat on the off beats, clap on 2 and 4. Hip hop: kick "X......x..X.....", snare on 2 and 4. Tresillo: "x..x..x.". Half time: snare only on beat 3. Western gallop: "x.xxx.xxx.xxx.xx". Waltz: low, high, high. Afro 12/8: bell "x.x.xx.x.x.x".
 - A groove needs an anchor (what never moves), a syncopation (what pushes) and air. Ghost notes, a hat that opens before the snare, one different hit at the end of bar 4 or 8.
 - Loops of different length (12 beats against 16, 3 against 4) make a short loop stay alive for minutes.
 - Swing: 0 for techno and rock, about 0.15 to 0.35 for soul, house and lo-fi, 0.6 for jazz and shuffle.
@@ -55,9 +58,29 @@ Theory that you never break by accident
 - The new parts use the notes of the harmony that you wrote. Before each bar of melody, look at the chord of that bar.
 - The loop comes back to its beginning: the last chord must want the first one.
 Form
-- For a build or a drop use a level or a filter with "steps" on many tracks at once: thin, a bit more every 4 or 8 bars, almost silence for the last bar or two beats, then everything together with a new element that nobody heard before. All the tracks use the same number of values and the same beats, and at least the last quarter of the values is the drop: 1 for everybody, drums and bass first of all. Never use "mute" on a part that must come back: give it steps that begin with 0 and end with 1.
+- For a build or a drop use a level or a filter with "steps" on many tracks at once: thin, a bit more every 4 or 8 bars, almost silence for the last bar or two beats, then everything together with a new element that nobody heard before. All the tracks use the same number of values and the same beats, and the second half of the values is the drop: 1 for everybody, drums and bass first of all. Never use "mute" on a part that must come back: give it steps that begin with 0 and end with 1.
 Sounds that work
 - Electric piano: fm, harmonicity 1, brightness 2 to 4, decay 1.5, sustain .2, release 1.2, with chorus. Glass or bell: fm, harmonicity 3.5 to 7, sustain 0, long release, echo. Warm pad: synth fattriangle or fatsawtooth, attack 1, release 2, lowpass near 900, volume -20. Whistle or flute: synth sine, attack .06, little chorus, echo. Sub bass: mono triangle, cutoff 200 to 500. Acid: mono sawtooth, resonance 10 to 15, slide .05, moving cutoff filter. Guitar, harp, koto: pluck with roll=.03 and room. Strings: synth fatsawtooth, attack .3, lowpass 1800. Brass: synth sawtooth, attack .04, lowpass 2500. Club kick: membrane, volume -6. Clap, brush, shaker, rain, sea: noise with a filter. Pumping: volume db {"base": 0, "amount": -9, "signal": "hits", "from": "drums", "sound": "kick", "fall": .5}.`;
+
+/** What separates a good answer from a great one. */
+const level = `# The level that you must reach
+- Eight bars, not one bar eight times. In a big change, bass, chords, melody and drums are written for 8 bars (length 32 in 4/4), and bars 5 to 8 bring something new: other chords, a higher melody, another bass movement, a fill.
+- The harmony of 8 bars has a real cadence at the end. In a minor key use the major dominant (E7 in A minor, with its G#), at the end of bar 4 or 8. Four chords without a dominant sound like an exercise.
+- Two bars of a melody that follow each other never have the same rhythm. The motif comes back in bar 3 or 5, not in every bar. Mix long notes (2 or 3 beats) with short ones. Bars 4 and 8 have silence.
+- Chords do not play the same hit in every bar. Change one place in every second bar, let one voice move alone ("v3:.5"), answer the melody when it is silent.
+- Every new part plays its own rhythm and has a character that people can name: the horse, the train, the drops, the old radio. No part doubles another one.
+- The solo part is clearly heard: volume -9 to -15, higher than the chords. Decorations are at -20 to -28.
+- "swing" stays 0, unless the style is jazz, blues, shuffle, hip hop or lo-fi. Bossa, tango, waltz, techno, western and film music are straight.
+- A melody that is already in the song stays recognisable: do not write its "notes" again, change its sound, its octave and the chords below. Write a new one only if the person asks for a new song or a new melody.
+- If the person says that something must stay (the beat, the melody), do not touch it at all: no swing, no new drums.
+- "The chords", "the bass", "the drums": when the person names one part, only that part changes. Do not add tracks. Only a new part that they ask for ("a guitar") is added, and the harmony stays, unless they want new chords.
+- "A bit louder" is 2 or 3 dB more in "volume" of the source, "faster" is about 8 percent.
+- Kick and snare or clap never hit together, unless the style is four on the floor. In half time the kick is on beat 1 and the snare on beat 3, alone.
+- Chords under a sung or solo melody stay lower than the melody (around=B3), and the last bar of the phrase goes home to the first degree when the melody does.
+- The big part of a build starts on the first chord of the harmony: after 8 or 16 bars, never in between. It has a rise before it, a crash on it, and it is the loudest and widest moment.
+- Rain, sea, wind, vinyl and crowd are one long noise that never stops: "x:16" with attack 1 and release 2, moved by a slow wave. A grid of x is a shaker, not rain.
+- The style must be clear in the first two bars: first the drum pattern and the tempo of that style, then the sound of its typical instrument.
+- Every bus that you add gets at least one track that sends to it. Every sound that you name in "say" exists and plays.`;
 
 /** The order of thinking. A short plan before the notes costs little time and gives the song one idea. */
 const steps = `# How you think
@@ -71,10 +94,14 @@ Fill "plan" before the operations, a few words for each field:
  "remove": what goes away or becomes quieter}
 Then write operations that do exactly this plan. A small wish gets one to three operations and nothing else. A big one writes the harmony first, then all the parts again so that they belong together.`;
 
+const shown = `# Examples of great answers
+Learn the level of detail, not the notes: never copy a melody, a rhythm or a sound list from here. The person wants something else.
+${examples.map(({ about, request, answer }) => `\n## "${request}"\n${about}\n${JSON.stringify(answer)}`).join("\n")}`;
+
 /** What a taught model gets on top of the rules that all the models get. */
 export const school = {
   plan: ' "plan": your short plan, see "How you think",\n',
   notes: '"line of text"',
   aboutNotes: 'The notes of a sound are one line of text, see "How you write music".',
-  more: `\n\n${notation}\n\n${craft}\n\n${steps}`,
+  more: `\n\n${notation}\n\n${craft}\n\n${styles}\n\n${level}\n\n${steps}\n\n${shown}`,
 };

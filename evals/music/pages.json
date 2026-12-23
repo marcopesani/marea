@@ -1,0 +1,257 @@
+[
+ {
+  "id": "samba",
+  "start": "empty",
+  "request": "A samba for a morning on the beach"
+ },
+ {
+  "id": "house",
+  "start": "small",
+  "request": "Turn this into deep house"
+ },
+ {
+  "id": "musicbox",
+  "start": "waltz",
+  "request": "Like an old music box that is slowly breaking"
+ },
+ {
+  "id": "trumpet",
+  "start": "small",
+  "request": "Add a lonely trumpet"
+ },
+ {
+  "id": "desert",
+  "start": "small",
+  "request": "We are lost in the desert"
+ },
+ {
+  "id": "forest",
+  "start": "small",
+  "request": "We walk through a deep forest at night"
+ },
+ {
+  "id": "grandma",
+  "start": "small",
+  "request": "It should feel like my grandmother's house, many years later"
+ },
+ {
+  "id": "storm",
+  "start": "small",
+  "request": "Slowly build the tension of a storm, then let it break"
+ },
+ {
+  "id": "winter",
+  "start": "empty",
+  "request": "A lo-fi beat for a winter evening with a book"
+ },
+ {
+  "id": "ballad",
+  "start": "hummed",
+  "request": "Make a ballad around my voice"
+ },
+ {
+  "id": "gospel",
+  "start": "small",
+  "request": "Richer chords, like in a gospel church"
+ },
+ {
+  "id": "jazz",
+  "start": "small",
+  "request": "Give it a smoky late-night jazz club vibe with a walking bass"
+ },
+ {
+  "id": "reggae",
+  "start": "small",
+  "request": "Flip this into a laid-back roots reggae groove"
+ },
+ {
+  "id": "techno",
+  "start": "small",
+  "request": "Make it hard, dark Berlin techno for 4 AM"
+ },
+ {
+  "id": "funk",
+  "start": "small",
+  "request": "Turn this into 70s funk that makes everyone dance"
+ },
+ {
+  "id": "metal",
+  "start": "small",
+  "request": "Go full heavy metal with fast drums and screaming guitars"
+ },
+ {
+  "id": "hiphop",
+  "start": "small",
+  "request": "Make it a 90s boom-bap hip-hop beat"
+ },
+ {
+  "id": "classical",
+  "start": "waltz",
+  "request": "Turn this into a grand Viennese orchestral waltz"
+ },
+ {
+  "id": "synthwave",
+  "start": "small",
+  "request": "Make it sound like an 80s neon synthwave movie soundtrack"
+ },
+ {
+  "id": "country",
+  "start": "hummed",
+  "request": "Build a classic country song around this melody"
+ },
+ {
+  "id": "afrobeat",
+  "start": "small",
+  "request": "Give it a driving Afrobeat rhythm with lots of percussion"
+ },
+ {
+  "id": "space",
+  "start": "empty",
+  "request": "Floating alone in deep space looking back at Earth"
+ },
+ {
+  "id": "subway",
+  "start": "small",
+  "request": "Riding the last subway train home through a rainy city"
+ },
+ {
+  "id": "carnival",
+  "start": "waltz",
+  "request": "A slightly creepy abandoned carnival at midnight"
+ },
+ {
+  "id": "tavern",
+  "start": "empty",
+  "request": "A crowded medieval tavern where everyone is drinking and singing"
+ },
+ {
+  "id": "highway",
+  "start": "small",
+  "request": "Driving fast down an open highway with the windows down at sunset"
+ },
+ {
+  "id": "euphoric",
+  "start": "small",
+  "request": "Make it feel like pure euphoria, like we just won everything"
+ },
+ {
+  "id": "anxious",
+  "start": "small",
+  "request": "Make it feel anxious and paranoid, like someone is following you"
+ },
+ {
+  "id": "heartbreak",
+  "start": "hummed",
+  "request": "Make it sound like quiet heartbreak after a long goodbye"
+ },
+ {
+  "id": "playful",
+  "start": "small",
+  "request": "Make it bouncy, silly, and playful like a cartoon chase"
+ },
+ {
+  "id": "cello",
+  "start": "small",
+  "request": "Add a warm, emotional cello playing a slow counter-melody"
+ },
+ {
+  "id": "choir",
+  "start": "waltz",
+  "request": "Bring in a huge, dramatic choir singing long notes"
+ },
+ {
+  "id": "sax",
+  "start": "small",
+  "request": "Add a wild, soulful saxophone solo over the top"
+ },
+ {
+  "id": "drop",
+  "start": "small",
+  "request": "Strip it down to just the keys, build up with a snare roll, and hit a massive drop"
+ },
+ {
+  "id": "fade",
+  "start": "small",
+  "request": "Let the instruments peel away one by one until only the heartbeat of the bass is left"
+ },
+ {
+  "id": "tango",
+  "start": "small",
+  "request": "Turn this into a passionate Argentine tango with sharp accents and dramatic pauses"
+ },
+ {
+  "id": "motown",
+  "start": "small",
+  "request": "Give it a classic 1960s Motown soul groove with tambourine and a bouncy bassline"
+ },
+ {
+  "id": "celtic",
+  "start": "small",
+  "request": "Flip this into a fast, energetic Irish folk reel for a lively pub"
+ },
+ {
+  "id": "kyoto",
+  "start": "empty",
+  "request": "Make something inspired by traditional Japanese court music with pentatonic melodies"
+ },
+ {
+  "id": "baroque",
+  "start": "waltz",
+  "request": "Turn this into 18th-century Baroque chamber music with a harpsichord and strings"
+ },
+ {
+  "id": "ocean",
+  "start": "empty",
+  "request": "We are scuba diving slowly over a glowing coral reef deep underwater"
+ },
+ {
+  "id": "arcade",
+  "start": "small",
+  "request": "It feels like walking through a bright, crowded retro video game arcade"
+ },
+ {
+  "id": "cafe",
+  "start": "small",
+  "request": "Sitting outside a sunny Parisian cafe on a lazy Sunday morning"
+ },
+ {
+  "id": "grit",
+  "start": "small",
+  "request": "Make it feel focused and determined, like training hard for a big moment"
+ },
+ {
+  "id": "dreamy",
+  "start": "small",
+  "request": "Make it hazy, hypnotic, and half-asleep, like drifting in a warm daydream"
+ },
+ {
+  "id": "guitar",
+  "start": "small",
+  "request": "Add just a single nylon-string acoustic guitar playing a delicate melody line"
+ },
+ {
+  "id": "flute",
+  "start": "small",
+  "request": "Bring in only a solo wooden flute playing a light, airy tune over this"
+ },
+ {
+  "id": "violin",
+  "start": "waltz",
+  "request": "Add a single expressive solo violin soaring over the top"
+ },
+ {
+  "id": "strum",
+  "start": "hummed",
+  "request": "Just put simple, gentle strummed acoustic guitar chords underneath my melody"
+ },
+ {
+  "id": "piano",
+  "start": "hummed",
+  "request": "Back up my singing with nothing but warm, simple block chords on a felt piano"
+ },
+ {
+  "id": "lift",
+  "start": "small",
+  "request": "Keep the groove steady, then pause everything for one beat and jump up a whole key for a big final chorus"
+ }
+]

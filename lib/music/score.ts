@@ -1,5 +1,5 @@
 import type { Song, Value } from "@/lib/core/song";
-import { viewOf } from "@/lib/music/view";
+import { viewOf } from "./view";
 
 const text = (value: Value): string =>
   typeof value === "object" ? Object.values(value).flat().join(",").replace(/([\d.]{5})\d+/g, "$1") : String(value);
