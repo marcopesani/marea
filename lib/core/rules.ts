@@ -124,6 +124,7 @@ export function songRules(catalogue: Catalogue) {
     beatsPerBar: clamped(1, 12).transform((beats) => Math.round(beats * 2) / 2),
     swing: clamped(0, 1),
     key: text(40),
+    harmony: text(600).default(""),
     direction: text(1000),
     moods: z
       .record(z.string().max(40), z.object({ value: clamped(0, 1), bars: clamped(0, 64).default(1) }))

@@ -14,6 +14,7 @@ const small = rules.check({
   ...base,
   tempo: 96,
   key: "A minor",
+  harmony: "Am | F | C | G",
   direction: "A quiet beginning on the shore. Nothing has happened yet.",
   channels: [
     {

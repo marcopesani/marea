@@ -36,6 +36,8 @@ export type Song = {
   beatsPerBar: number;
   swing: number;
   key: string;
+  /** Chord symbols, with "|" between the bars: "Am | F | C | G". Empty if nobody wrote it. */
+  harmony: string;
   direction: string;
   moods: Record<string, Mood>;
   channels: Channel[];

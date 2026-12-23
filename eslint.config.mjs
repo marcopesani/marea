@@ -8,7 +8,8 @@ const allowed = {
   catalogue: ["core"],
   sound: ["core", "catalogue"],
   scene: ["core", "catalogue"],
-  jobs: ["core", "catalogue"],
+  music: ["core"],
+  jobs: ["core", "catalogue", "music"],
 };
 
 const borders = Object.entries(allowed).map(([module, others]) => ({

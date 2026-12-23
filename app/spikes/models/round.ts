@@ -19,7 +19,8 @@ export type Version = { song: Song; refused: Refused[]; say: string };
 export function versionOf(start: Song, result?: Written | "failed"): Version | null {
   if (!result || result === "failed" || !result.answer) return null;
   const { operations, direction, say } = result.answer;
-  const { song, refused } = rules.apply(start, operations);
+  // The other models do not know the chord symbols, so the old ones may be wrong after their change.
+  const { song, refused } = result.made ?? rules.apply({ ...start, harmony: "" }, operations);
   if (refused.length === operations.length) return null;
   return { song: { ...song, direction }, refused, say };
 }
