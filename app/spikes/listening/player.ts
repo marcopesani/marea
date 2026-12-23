@@ -58,7 +58,16 @@ export function playLoop(recording: AudioBuffer, { tempo, sounds }: Beat, length
   const transport = Tone.getTransport();
   transport.start(Tone.now() + START_DELAY);
 
+  // Where each piece starts in the loop and in the recording, in seconds.
+  const pieces = sounds
+    .flatMap(({ source, notes }) =>
+      notes.map(([start], i) => ({ inLoop: toSeconds(start), inRecording: source.slices[i].start })),
+    )
+    .sort((a, b) => a.inLoop - b.inLoop);
+  let heard = first;
+
   const choose = (version: Version) => {
+    heard = version;
     for (const name of Object.keys(outputs) as Version[]) {
       outputs[name].gain.rampTo(name === version ? volumes[name] : 0, 0.02);
     }
@@ -68,7 +77,12 @@ export function playLoop(recording: AudioBuffer, { tempo, sounds }: Beat, length
   return {
     choose,
     /** The place in the recording that people hear now, in seconds. */
-    position: () => firstHit + (Math.max(0, transport.getSecondsAtTime(Tone.immediate())) % loopSeconds),
+    position() {
+      const now = Math.max(0, transport.getSecondsAtTime(Tone.immediate())) % loopSeconds;
+      if (heard === "recording") return firstHit + now;
+      const { inLoop, inRecording } = pieces.findLast((piece) => piece.inLoop <= now) ?? pieces[0];
+      return inRecording + now - inLoop;
+    },
     stop() {
       transport.stop();
       loop.dispose();

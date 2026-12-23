@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, test } from "vitest";
-import { toBeat } from "./beat";
+import { type Beat, toBeats } from "./beat";
 import { findHits, type Hit } from "./hits";
 import { SAMPLE_RATE } from "./spectrum";
 
@@ -49,14 +49,20 @@ describe("finding hits", () => {
     ["silence", () => 0],
     ["room noise", () => random() * 0.002],
   ])("%s gives no beat", (_, sample) => {
-    expect(toBeat(findHits(Float32Array.from({ length: 3 * SAMPLE_RATE }, sample)))).toBeUndefined();
+    expect(toBeats(findHits(Float32Array.from({ length: 3 * SAMPLE_RATE }, sample)))).toBeUndefined();
   });
 });
 
+/** The starts of all notes in sixteenths of a beat, in the order they play. */
+const startSteps = ({ sounds }: Beat) =>
+  sounds.flatMap(({ notes }) => notes.map(([start]) => start * 4)).sort((a, b) => a - b);
+
+const bar = ["kick", "hat", "snare", "hat", "kick", "kick", "snare", "hat"] as const;
+
 describe("writing notes", () => {
-  test("each note plays at the time of its hit, also when it is not on a grid", () => {
+  test("as played: each note plays at the time of its hit, also when it is not on a grid", () => {
     const hits = [hit(0.4, "kick"), hit(0.93, "snare"), hit(1.31, "hat"), hit(1.62, "kick"), hit(2.19, "snare")];
-    const beat = toBeat(hits)!;
+    const beat = toBeats(hits)!.played;
     const played = beat.sounds.flatMap(({ name, notes }) =>
       notes.map(([start]) => ({ name, time: hits[0].time + (start * 60) / beat.tempo })),
     );
@@ -65,21 +71,38 @@ describe("writing notes", () => {
     played.forEach(({ time }, i) => expect(time).toBeCloseTo(hits[i].time, 6));
   });
 
-  test("two bars at 95 beats per minute with human timing close after 8 beats", () => {
-    const bar = ["kick", "hat", "snare", "hat", "kick", "kick", "snare", "hat"] as const;
+  test("on the beat: human timing at 95 beats per minute becomes even eighths, in a loop of 8 beats", () => {
     const hits = [...bar, ...bar].map((kind, i) => hit((i * 30) / 95 + random() * 0.02, kind));
-    const beat = toBeat(hits)!;
-    expect(Math.abs(beat.tempo - 95)).toBeLessThan(2);
-    expect(beat.length).toBe(8);
+    const { aligned } = toBeats(hits)!;
+    expect(Math.abs(aligned.tempo - 95)).toBeLessThan(2);
+    expect(startSteps(aligned)).toEqual(hits.map((_, i) => i * 2));
+    expect(aligned.length).toBe(8);
+  });
+
+  test("on the beat: a person who slows down from 110 to 90 beats per minute still gets even eighths", () => {
+    let time = 0;
+    const hits = Array.from({ length: 48 }, (_, i) => {
+      const now = hit(time, bar[i % bar.length]);
+      time += 30 / (110 - (20 * i) / 47);
+      return now;
+    });
+    expect(startSteps(toBeats(hits)!.aligned)).toEqual(hits.map((_, i) => i * 2));
+  });
+
+  test("on the beat: each note still plays the piece of its own hit", () => {
+    const hits = [...bar, ...bar].map((kind, i) => hit((i * 30) / 95 + random() * 0.02, kind));
+    for (const { source, notes } of toBeats(hits)!.aligned.sounds) {
+      notes.forEach(([start], i) => expect(source.slices[i].start).toBe(hits[start * 2].time));
+    }
   });
 
   test("fewer than 3 hits give no beat", () => {
-    expect(toBeat([hit(0, "kick"), hit(0.5, "snare")])).toBeUndefined();
+    expect(toBeats([hit(0, "kick"), hit(0.5, "snare")])).toBeUndefined();
   });
 
-  test("a very fast roll still gives a beat that can play", () => {
-    const beat = toBeat([hit(0, "hat"), hit(0.055, "hat"), hit(0.11, "hat")])!;
-    expect(beat.tempo).toBeGreaterThan(0);
-    expect(Number.isFinite(beat.length)).toBe(true);
+  test("a very fast roll keeps every hit at its own moment", () => {
+    const { aligned } = toBeats([hit(0, "hat"), hit(0.055, "hat"), hit(0.11, "hat")])!;
+    expect(aligned.tempo).toBeGreaterThan(0);
+    expect(new Set(startSteps(aligned)).size).toBe(3);
   });
 });

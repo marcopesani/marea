@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import * as Tone from "tone";
-import { type Beat, toBeat } from "@/lib/listening/beat";
+import { type Beat, toBeats } from "@/lib/listening/beat";
 import { findHits, type Hit } from "@/lib/listening/hits";
 import { KINDS } from "@/lib/listening/model";
 import { type Player, playLoop, type Version } from "./player";
@@ -18,7 +18,7 @@ const versions: Record<Version, string> = {
 };
 const buttonLabels = { idle: "Record a beat", recording: "Stop", listening: "Listening…" };
 
-type Take = { recording: AudioBuffer; hits: Hit[]; beat: Beat };
+type Take = { recording: AudioBuffer; hits: Hit[]; aligned: Beat; played: Beat };
 
 export default function Listening() {
   const [status, setStatus] = useState<keyof typeof buttonLabels>("idle");
@@ -26,6 +26,7 @@ export default function Listening() {
   const [take, setTake] = useState<Take>();
   const [length, setLength] = useState(0);
   const [version, setVersion] = useState<Version>("voice");
+  const [onTheBeat, setOnTheBeat] = useState(true);
   const [playing, setPlaying] = useState(false);
   const recorder = useRef<Recorder>(null);
   const player = useRef<Player>(null);
@@ -34,9 +35,11 @@ export default function Listening() {
   // Next.js hides a page when someone leaves it, so the microphone must be closed here.
   useEffect(() => () => recorder.current?.stop(), []);
 
+  const beat = onTheBeat ? take?.aligned : take?.played;
+
   useEffect(() => {
-    if (!playing || !take) return;
-    const current = playLoop(take.recording, take.beat, length, "voice");
+    if (!playing || !take || !beat) return;
+    const current = playLoop(take.recording, beat, length, "voice");
     player.current = current;
     let frame = requestAnimationFrame(function draw() {
       const x = (current.position() / take.recording.duration) * 100;
@@ -48,12 +51,12 @@ export default function Listening() {
       cancelAnimationFrame(frame);
       current.stop();
     };
-  }, [playing, take, length]);
+  }, [playing, take, beat, length]);
 
   // Runs after the loop above has started, so a new loop keeps the chosen version.
   useEffect(() => {
     if (playing) player.current?.choose(version);
-  }, [version, playing, take, length]);
+  }, [version, playing, take, beat, length]);
 
   async function record() {
     setMessage(undefined);
@@ -71,15 +74,15 @@ export default function Listening() {
     // Let the page show the new status before the work starts.
     await new Promise((resolve) => setTimeout(resolve, 50));
     const hits = findHits(recording.getChannelData(0));
-    const beat = toBeat(hits);
+    const beats = toBeats(hits);
     setStatus("idle");
-    if (!beat) {
+    if (!beats) {
       setTake(undefined);
       setMessage("I found fewer than 3 hits. Please try again, a little closer to the microphone.");
       return;
     }
-    setTake({ recording, hits, beat });
-    setLength(beat.length);
+    setTake({ recording, hits, ...beats });
+    setLength(beats.aligned.length);
     setPlaying(true);
   }
 
@@ -87,8 +90,8 @@ export default function Listening() {
     <main className="mx-auto flex max-w-2xl flex-col items-start gap-6 p-8">
       <h1 className="text-3xl font-bold">Beatbox in, the same beat out</h1>
       <p>
-        Beatbox for up to {MAX_SECONDS} seconds. Marea finds each hit, writes it as a note, and plays the notes in a
-        loop. The recording stays in your browser.
+        Beatbox for up to {MAX_SECONDS} seconds. Marea finds each hit, writes it as a note on the beat, and plays the
+        notes in a loop. The recording stays in your browser.
       </p>
       <button
         className="rounded-full bg-black px-5 py-2 text-white disabled:opacity-50"
@@ -107,7 +110,7 @@ export default function Listening() {
                 {kind}: {take.hits.filter((hit) => hit.kind === kind).length}
               </li>
             ))}
-            <li>{Math.round(take.beat.tempo)} beats per minute</li>
+            <li>{Math.round(take.aligned.tempo)} beats per minute</li>
           </ul>
           <fieldset className="flex flex-wrap gap-4">
             <legend className="mb-2 font-bold">What you hear</legend>
@@ -118,6 +121,10 @@ export default function Listening() {
               </label>
             ))}
           </fieldset>
+          <label className="flex items-center gap-2">
+            <input type="checkbox" checked={onTheBeat} onChange={() => setOnTheBeat(!onTheBeat)} />
+            Move the rebuilt notes onto the beat
+          </label>
           <div className="flex flex-wrap items-center gap-3">
             <button className="rounded-full border px-4 py-1" onClick={() => setPlaying(!playing)}>
               {playing ? "Stop the loop" : "Play the loop"}

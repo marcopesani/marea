@@ -19,25 +19,59 @@ const SLOWEST = 64;
 const FASTEST = 176;
 const USUAL = 108;
 
-/** Places the hits on a grid of sixteenths at this tempo, and says how well they fit. */
-function tryTempo(hits: Hit[], tempo: number) {
-  const step = 60 / tempo / STEPS_PER_BEAT;
-  const total = hits.reduce((sum, hit) => sum + hit.loudness, 0);
-  const angles = hits.map((hit) => (2 * Math.PI * hit.time) / step);
-  const x = hits.reduce((sum, hit, i) => sum + hit.loudness * Math.cos(angles[i]), 0) / total;
-  const y = hits.reduce((sum, hit, i) => sum + hit.loudness * Math.sin(angles[i]), 0) / total;
-  const shift = Math.atan2(y, x) / (2 * Math.PI);
+/** The step of each hit, counted from the first one, and how far the hit was from its step (-0.5 to 0.5). */
+type Placement = { steps: number[]; misses: number[] };
 
-  const placed = hits.map((hit) => Math.round(hit.time / step - shift));
-  const steps = placed.map((at) => at - placed[0]);
+/** Adds up the hits as arrows on a clock face, where one round of the clock is one step. */
+function sumOnClock(hits: Hit[], turns: number[]) {
+  const x = hits.reduce((sum, hit, i) => sum + hit.loudness * Math.cos(2 * Math.PI * turns[i]), 0);
+  const y = hits.reduce((sum, hit, i) => sum + hit.loudness * Math.sin(2 * Math.PI * turns[i]), 0);
+  return { size: Math.hypot(x, y), direction: Math.atan2(y, x) / (2 * Math.PI) };
+}
+
+/** For people who keep one speed: a grid that never moves. */
+function placeOnFixedGrid(hits: Hit[], step: number): Placement {
+  const turns = hits.map((hit) => hit.time / step);
+  const shift = sumOnClock(hits, turns).direction;
+  const placed = turns.map((turn) => Math.round(turn - shift));
+  return { steps: placed.map((at) => at - placed[0]), misses: turns.map((turn, i) => turn - shift - placed[i]) };
+}
+
+const FOLLOW_TIME = 0.3;
+const FOLLOW_SPEED = 0.1;
+const MAX_SPEED_CHANGE = 1.15;
+
+/** For people who slow down or speed up: each hit moves the grid a little and changes its speed a little. */
+function placeOnMovingGrid(hits: Hit[], firstStep: number): Placement {
+  const steps = [0];
+  const misses = [0];
+  let step = firstStep;
+  let expected = hits[0].time;
+  for (const hit of hits.slice(1)) {
+    const distance = (hit.time - expected) / step;
+    const moved = Math.round(distance);
+    const miss = distance - moved;
+    steps.push(steps.at(-1)! + moved);
+    misses.push(miss);
+    expected += (moved + FOLLOW_TIME * miss) * step;
+    if (moved > 0) step *= 1 + (FOLLOW_SPEED * miss) / moved;
+    step = Math.min(firstStep * MAX_SPEED_CHANGE, Math.max(firstStep / MAX_SPEED_CHANGE, step));
+  }
+  return { steps, misses };
+}
+
+/** Says how well the hits fit on these steps, for a tempo that people would beatbox. */
+function rate(hits: Hit[], tempo: number, { steps, misses }: Placement) {
   // Hits that all fall on one step say nothing about the tempo.
-  if (steps.at(-1) === 0) return { steps, score: -1 };
+  if (steps.at(-1) === 0) return -1;
+  const total = hits.reduce((sum, hit) => sum + hit.loudness, 0);
   const shareOn = (multiple: number) =>
     hits.reduce((sum, hit, i) => sum + (steps[i] % multiple === 0 ? hit.loudness : 0), 0) / total;
+  const close = (sumOnClock(hits, misses).size / total) ** 2;
   const simple = 0.55 + 0.25 * shareOn(2) + 0.12 * shareOn(STEPS_PER_BEAT);
   const danceable = Math.exp(-2 * Math.log2(tempo / USUAL) ** 2);
   const repeats = Math.max(repetition(hits, steps, STEPS_PER_BAR), repetition(hits, steps, 2 * STEPS_PER_BAR));
-  return { steps, score: (x * x + y * y) * simple * danceable * (1 + 2 * repeats) };
+  return close * simple * danceable * (1 + 2 * repeats);
 }
 
 /** The share of hits that come again after this many steps. */
@@ -52,8 +86,11 @@ function repetition(hits: Hit[], steps: number[], period: number) {
 function findTempo(hits: Hit[]) {
   let best = { score: -Infinity, tempo: USUAL, steps: hits.map(() => 0) };
   for (let tempo = SLOWEST; tempo <= FASTEST; tempo += 0.5) {
-    const result = tryTempo(hits, tempo);
-    if (result.score > best.score) best = { ...result, tempo };
+    for (const place of [placeOnFixedGrid, placeOnMovingGrid]) {
+      const placement = place(hits, 60 / tempo / STEPS_PER_BEAT);
+      const score = rate(hits, tempo, placement);
+      if (score > best.score) best = { score, tempo, steps: placement.steps };
+    }
   }
   const { steps } = best;
   const meanStep = steps.reduce((sum, step) => sum + step, 0) / steps.length;
@@ -61,30 +98,44 @@ function findTempo(hits: Hit[]) {
   const slope =
     steps.reduce((sum, step, i) => sum + (step - meanStep) * (hits[i].time - meanTime), 0) /
     steps.reduce((sum, step) => sum + (step - meanStep) ** 2, 0);
-  return { tempo: 60 / slope / STEPS_PER_BEAT, lastStep: Math.max(...steps) };
+  return { tempo: 60 / slope / STEPS_PER_BEAT, steps };
+}
+
+/** Hits that share a step go half a step apart, so a fast roll keeps all its hits. */
+function separate(steps: number[]) {
+  let last = -Infinity;
+  return steps.map((step) => (last = Math.max(step, last + 0.5)));
 }
 
 /**
- * Writes the hits as notes. The first hit is beat 0, and each note keeps its real time:
- * the tempo only decides how long the loop is.
+ * Writes the hits as notes, with the first hit on beat 0: `aligned` has each note on its
+ * sixteenth of a beat, `played` keeps the time of the person. Both have the same tempo and length.
  */
-export function toBeat(hits: Hit[]): Beat | undefined {
+export function toBeats(hits: Hit[]): { aligned: Beat; played: Beat } | undefined {
   if (hits.length < MIN_HITS) return undefined;
-  const { tempo, lastStep } = findTempo(hits);
-  const toBeats = (seconds: number) => (seconds * tempo) / 60;
-  const sounds = KINDS.map((name) => {
-    const own = hits.filter((hit) => hit.kind === name);
-    return {
-      name,
-      source: { type: "voice" as const, slices: own.map((hit) => ({ start: hit.time, seconds: hit.length })) },
-      notes: own.map((hit): Note => [
-        toBeats(hit.time - hits[0].time),
-        toBeats(hit.length),
-        PITCHES[name],
-        hit.loudness,
-      ]),
-    };
-  });
-  const bars = Math.floor(lastStep / STEPS_PER_BAR) + 1;
-  return { tempo, length: bars * BEATS_PER_BAR, sounds: sounds.filter((sound) => sound.notes.length) };
+  const { tempo, steps } = findTempo(hits);
+  const inBeats = (seconds: number) => (seconds * tempo) / 60;
+  const alignedSteps = separate(steps);
+  const length = (Math.floor(alignedSteps.at(-1)! / STEPS_PER_BAR) + 1) * BEATS_PER_BAR;
+
+  const write = (starts: number[]): Beat => {
+    const notes = hits.map((hit, i) => ({
+      kind: hit.kind,
+      slice: { start: hit.time, seconds: hit.length },
+      note: [starts[i], inBeats(hit.length), PITCHES[hit.kind], hit.loudness] as Note,
+    }));
+    const sounds = KINDS.map((name) => {
+      const own = notes.filter(({ kind }) => kind === name);
+      return {
+        name,
+        source: { type: "voice" as const, slices: own.map(({ slice }) => slice) },
+        notes: own.map(({ note }) => note),
+      };
+    });
+    return { tempo, length, sounds: sounds.filter((sound) => sound.notes.length) };
+  };
+  return {
+    aligned: write(alignedSteps.map((step) => step / STEPS_PER_BEAT)),
+    played: write(hits.map((hit) => inBeats(hit.time - hits[0].time))),
+  };
 }
