@@ -25,8 +25,9 @@ Then open [http://localhost:3000](http://localhost:3000).
 Spikes are small experiments that prepare the game. Each one has its own page under `/spikes`:
 
 - [`/spikes/genui`](https://marea-three-alpha.vercel.app/spikes/genui): an AI model generates a small interface, built with the [AI SDK](https://ai-sdk.dev) and [json-render](https://json-render.dev).
+- [`/spikes/listening`](https://marea-three-alpha.vercel.app/spikes/listening): beatbox into the microphone and hear the same beat, rebuilt from notes. It runs in the browser, with a [small model](lib/listening/training/README.md) trained on the Amateur Vocal Percussion dataset (CC BY 4.0).
 
-To run this spike locally, create an [OpenRouter API key](https://openrouter.ai/settings/keys) and put it in `.env.local`:
+To run `/spikes/genui` locally, create an [OpenRouter API key](https://openrouter.ai/settings/keys) and put it in `.env.local`:
 
 ```bash
 OPENROUTER_API_KEY=your-key
