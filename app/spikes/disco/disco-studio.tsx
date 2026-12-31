@@ -146,7 +146,10 @@ export function DiscoStudio() {
     setProblem(undefined);
     setMicrophone("starting");
     const studio = play();
+    const { context, silence } = live.current!;
     const stop = await listen({
+      context,
+      onSpeaking: silence,
       now: () => studio.now(),
       onHearing: setHearing,
       onPrompt: (prompt, promptStartMs) => send({ source: "voice", text: prompt, promptStartMs }),
@@ -221,7 +224,7 @@ export function DiscoStudio() {
               <button className="rounded-md border border-[#f3efe4] px-5 font-bold">Send</button>
             </form>
           </div>
-          {microphone === "on" && <p aria-live="polite">{hearing || "Say a command. Headphones give the best result."}</p>}
+          {microphone === "on" && <p aria-live="polite">{hearing || "Say a command. The music is silent while you speak."}</p>}
           {problem && (
             <p role="alert" className="text-[#ffb09c]">
               {problem}

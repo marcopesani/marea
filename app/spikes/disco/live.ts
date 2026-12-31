@@ -2,6 +2,8 @@ import type { Song } from "@/lib/disco/song";
 import { parseLocally, type Parser, Studio } from "@/lib/disco/studio";
 
 const TICK_MS = 25;
+/** Fast enough for the first word, slow enough not to click. */
+const FADE_SECONDS = 0.02;
 
 /** A timer in a worker keeps its speed when the tab is in the background. */
 function startTimer(run: () => void) {
@@ -24,11 +26,15 @@ export function startLive(song: Song, parserDelayMs: () => number) {
     return parseLocally(request, current);
   };
   const studio = new Studio(context, { song, parse, startIn: 0.1 });
-  studio.band.output.connect(context.destination);
+  const volume = context.createGain();
+  studio.band.output.connect(volume).connect(context.destination);
   studio.tick();
   const stopTimer = startTimer(() => studio.tick());
   return {
     studio,
+    context,
+    /** The song goes on without sound, so changes still land on their beat. */
+    silence: (on: boolean) => volume.gain.setTargetAtTime(on ? 0 : 1, context.currentTime, FADE_SECONDS),
     resume: () => context.resume(),
     pause: () => context.suspend(),
     outputLatencyMs: () => (context.outputLatency ? Math.round(context.outputLatency * 1000) : null),
